@@ -39,8 +39,8 @@ $(document).ready(function() {
     }
     
     function setupThemeTransitions() {
-        // Add smooth transitions to all interactive elements
-        $('*').css('transition', 'all 0.3s cubic-bezier(0.25, 1, 0.5, 1)');
+        // Add smooth transitions to specific interactive elements instead of all elements
+        $('.btn, .task-card, .stats-card, .nav-link, .form-control, .form-select, .search-container').css('transition', 'all 0.3s cubic-bezier(0.25, 1, 0.5, 1)');
     }
     
     function initializeAnimations() {
@@ -110,6 +110,7 @@ $(document).ready(function() {
         setupSearchEnhancements();
         setupTaskInteractions();
         setupNotifications();
+        setupSimpleTaskForm();
     }
     
     function setupFormEnhancements() {
@@ -145,10 +146,11 @@ $(document).ready(function() {
             const form = $(this);
             const submitBtn = form.find('button[type="submit"]');
             const originalText = submitBtn.html();
+            const isSearchButton = submitBtn.hasClass('btn-google') && submitBtn.closest('.search-container').length > 0;
             
             // Add loading state
             submitBtn.prop('disabled', true)
-                    .html('<i class="fas fa-spinner fa-spin me-2"></i>Processing...')
+                    .html('<i class="fas fa-spinner fa-spin"></i>')
                     .css({
                         'background': 'linear-gradient(135deg, #94A3B8, #64748B)',
                         'transform': 'scale(0.98)'
@@ -157,11 +159,17 @@ $(document).ready(function() {
             // Simulate processing (remove this for real implementation)
             setTimeout(() => {
                 submitBtn.prop('disabled', false)
-                        .html(originalText)
                         .css({
                             'background': '',
                             'transform': ''
                         });
+                
+                // Restore original content, but for search button keep only the icon
+                if (isSearchButton) {
+                    submitBtn.html('<i class="fas fa-search"></i>');
+                } else {
+                    submitBtn.html(originalText);
+                }
             }, 1500);
         });
     }
@@ -440,6 +448,42 @@ $(document).ready(function() {
     `;
     
     $('head').append(customStyles);
+    
+    // Simple Task Form Setup
+    function setupSimpleTaskForm() {
+        // Enhanced input focus effects
+        $('.form-input, .form-select, .form-textarea').on('focus', function() {
+            $(this).closest('.form-field').addClass('focused');
+        }).on('blur', function() {
+            $(this).closest('.form-field').removeClass('focused');
+        });
+        
+        // Form validation
+        $('.compact-task-form').on('submit', function(e) {
+            const title = $('#taskTitle').val().trim();
+            
+            if (!title) {
+                e.preventDefault();
+                $('#taskTitle').focus().addClass('error');
+                
+                setTimeout(() => {
+                    $('#taskTitle').removeClass('error');
+                }, 2000);
+                
+                return false;
+            }
+            
+            // Success feedback
+            $('.btn-create').html('<i class="fas fa-spinner fa-spin"></i> Creating...');
+        });
+        
+        // Auto-remove error state on input
+        $('.form-input').on('input', function() {
+            $(this).removeClass('error');
+        });
+        
+        console.log('✅ Simple Task Form initialized successfully!');
+    }
     
     // Performance optimization
     $(window).on('scroll', debounce(() => {

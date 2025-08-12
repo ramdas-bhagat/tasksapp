@@ -171,8 +171,8 @@
                                         th:selected="${assigneeName == selectedAssignee}"
                                         th:text="${assigneeName}">Assignee</option>
                             </select>
-                            <button type="submit" class="btn btn-google">
-                                <i class="fas fa-search me-1"></i> Search
+                            <button type="submit" class="btn btn-google" title="Search tasks">
+                                <i class="fas fa-search"></i>
                             </button>
                         </div>
                     </form>
@@ -223,72 +223,102 @@
                 </div>
             </div>
             
-            <!-- Enhanced Quick Add Task Form -->
+            <!-- Modern Task Creation Form -->
             <div class="create-task-form" th:if="${activeFilter != 'completed'}">
-                <h5><i class="fas fa-plus-circle"></i>Create New Task</h5>
-                <form th:action="@{/tasks}" method="post" th:object="${newTask}" class="task-form">
-                    <div class="row g-2">
-                        <div class="col-md-5">
-                            <label for="taskTitle" class="form-label">
-                                <i class="fas fa-heading me-1"></i>Task Title *
-                            </label>
-                            <input type="text" class="form-control" id="taskTitle" th:field="*{title}" 
-                                   placeholder="What needs to be done?" required>
+                <div class="task-form-container">
+                    <div class="form-header-modern">
+                        <div class="form-icon">
+                            <i class="fas fa-plus"></i>
                         </div>
-                        <div class="col-md-2">
-                            <label for="taskPriority" class="form-label">
-                                <i class="fas fa-flag me-1"></i>Priority
-                            </label>
-                            <select class="form-select" id="taskPriority" th:field="*{priority}">
-                                <option value="LOW">🟢 Low</option>
-                                <option value="MEDIUM" selected>🟡 Medium</option>
-                                <option value="HIGH">🔴 High</option>
-                            </select>
-                        </div>
-                        <div class="col-md-2">
-                            <label for="taskAssignee" class="form-label">
-                                <i class="fas fa-user me-1"></i>Assignee
-                            </label>
-                            <input type="text" class="form-control" id="taskAssignee" th:field="*{assignee}" 
-                                   placeholder="Who's responsible?" list="assigneeList">
-                            <datalist id="assigneeList">
-                                <option th:each="assigneeName : ${assignees}" th:value="${assigneeName}">
-                            </datalist>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">&nbsp;</label>
-                            <button type="submit" class="btn btn-google w-100 d-block">
-                                <i class="fas fa-plus me-1"></i>Create Task
-                            </button>
+                        <div class="form-header-text">
+                            <h4>Add New Task</h4>
+                            <p>Create and organize your work efficiently</p>
                         </div>
                     </div>
-                    <div class="row g-2 mt-1">
-                        <div class="col-md-4">
-                            <label for="taskDescription" class="form-label">
-                                <i class="fas fa-align-left me-1"></i>Description
-                            </label>
-                            <input type="text" class="form-control" id="taskDescription" th:field="*{description}" 
-                                   placeholder="Add more details (optional)">
+                    
+                    <form th:action="@{/tasks}" method="post" th:object="${newTask}" class="modern-task-form">
+                        <div class="form-grid">
+                            <!-- Primary Input Row -->
+                            <div class="input-group-modern">
+                                <div class="input-wrapper title-input">
+                                    <label for="taskTitle" class="input-label">
+                                        <i class="fas fa-tasks"></i>
+                                        Task Title
+                                    </label>
+                                    <input type="text" class="form-input-modern" id="taskTitle" 
+                                           th:field="*{title}" placeholder="What needs to be accomplished?" required>
+                                </div>
+                                
+                                <div class="input-wrapper priority-input">
+                                    <label for="taskPriority" class="input-label">
+                                        <i class="fas fa-flag"></i>
+                                        Priority
+                                    </label>
+                                    <select class="form-select-modern" id="taskPriority" th:field="*{priority}">
+                                        <option value="LOW">🟢 Low Priority</option>
+                                        <option value="MEDIUM" selected>🟡 Medium Priority</option>
+                                        <option value="HIGH">🔴 High Priority</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Secondary Input Row -->
+                            <div class="input-group-modern secondary-inputs">
+                                <div class="input-wrapper">
+                                    <label for="taskAssignee" class="input-label">
+                                        <i class="fas fa-user"></i>
+                                        Assignee
+                                    </label>
+                                    <input type="text" class="form-input-modern" id="taskAssignee" 
+                                           th:field="*{assignee}" placeholder="Who's responsible?" list="assigneeList">
+                                    <datalist id="assigneeList">
+                                        <option th:each="assigneeName : ${assignees}" th:value="${assigneeName}">
+                                    </datalist>
+                                </div>
+                                
+                                <div class="input-wrapper">
+                                    <label for="taskDueDate" class="input-label">
+                                        <i class="fas fa-calendar"></i>
+                                        Due Date
+                                    </label>
+                                    <input type="datetime-local" class="form-input-modern" id="taskDueDate" 
+                                           th:field="*{dueDate}">
+                                </div>
+                                
+                                <div class="input-wrapper">
+                                    <label for="taskHours" class="input-label">
+                                        <i class="fas fa-clock"></i>
+                                        Hours
+                                    </label>
+                                    <input type="number" class="form-input-modern" id="taskHours" 
+                                           th:field="*{estimatedHours}" placeholder="Est. time" min="1" max="100">
+                                </div>
+                            </div>
+                            
+                            <!-- Description Row -->
+                            <div class="input-wrapper description-input">
+                                <label for="taskDescription" class="input-label">
+                                    <i class="fas fa-align-left"></i>
+                                    Description
+                                </label>
+                                <textarea class="form-textarea-modern" id="taskDescription" 
+                                          th:field="*{description}" placeholder="Add task details, notes, or requirements..." rows="3"></textarea>
+                            </div>
+                            
+                            <!-- Submit Row -->
+                            <div class="form-actions">
+                                <button type="submit" class="btn-create-modern">
+                                    <i class="fas fa-plus-circle"></i>
+                                    <span>Create Task</span>
+                                </button>
+                                <div class="form-hint">
+                                    <i class="fas fa-lightbulb"></i>
+                                    Tip: Use clear, actionable titles for better organization
+                                </div>
+                            </div>
                         </div>
-                        <div class="col-md-3">
-                            <label for="taskDueDate" class="form-label">
-                                <i class="fas fa-calendar-alt me-1"></i>Due Date
-                            </label>
-                            <input type="datetime-local" class="form-control" id="taskDueDate" th:field="*{dueDate}">
-                        </div>
-                        <div class="col-md-2">
-                            <label for="taskHours" class="form-label">
-                                <i class="fas fa-clock me-1"></i>Est. Hours
-                            </label>
-                            <input type="number" class="form-control" id="taskHours" th:field="*{estimatedHours}" 
-                                   placeholder="Hours" min="1" max="100">
-                        </div>
-                        <div class="col-md-3">
-                            <!-- Empty column for spacing -->
-                        </div>
-                    </div>
-                    </div>
-                </form>
+                    </form>
+                </div>
             </div>
             
             <!-- Enhanced Empty State -->
@@ -313,6 +343,8 @@
                  th:classappend="${task.status.name() == 'COMPLETED' ? 'completed' : ''} + 
                                 ${task.overdue ? ' overdue' : ''} + 
                                 ${task.priority.name() == 'HIGH' ? ' high-priority' : ''} +
+                                ${task.priority.name() == 'MEDIUM' ? ' medium-priority' : ''} +
+                                ${task.priority.name() == 'LOW' ? ' low-priority' : ''} +
                                 ${task.status.name() == 'IN_PROGRESS' ? ' in-progress' : ''}">
                 
                 <div class="task-content">
@@ -324,7 +356,7 @@
                                         th:class="${task.status.name() == 'COMPLETED'} ? 'btn-success' : 'btn-outline-secondary'"
                                         th:disabled="${task.status.name() == 'COMPLETED'}"
                                         title="Mark as complete">
-                                    <i th:class="${task.status.name() == 'COMPLETED'} ? 'fas fa-check' : 'far fa-circle'"></i>
+                                    <i th:class="${task.status.name() == 'COMPLETED'} ? 'fas fa-check-circle' : 'far fa-circle'"></i>
                                 </button>
                             </form>
                         </div>
