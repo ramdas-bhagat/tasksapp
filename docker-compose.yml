@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  taskmanager:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: taskmanager:latest
+    container_name: task-manager-app
+    ports:
+      - "8081:8081"
+    environment:
+      # Spring profiles
+      - SPRING_PROFILES_ACTIVE=docker
+      # Database configuration (using H2 in-memory for simplicity)
+      - SPRING_DATASOURCE_URL=jdbc:h2:mem:taskdb
+      - SPRING_DATASOURCE_USERNAME=sa
+      - SPRING_DATASOURCE_PASSWORD=
+      # JPA settings
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=create-drop
+      - SPRING_JPA_SHOW_SQL=false
+      # Server configuration
+      - SERVER_PORT=8081
+      # Logging
+      - LOGGING_LEVEL_COM_PRTRACKER=INFO
+      - LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB=WARN
+    volumes:
+      # Optional: Mount logs directory
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - taskmanager-network
+
+  # Optional: Add a database service for production use
+  # Uncomment the following to use PostgreSQL instead of H2
+  # taskmanager-db:
+  #   image: postgres:15-alpine
+  #   container_name: task-manager-db
+  #   environment:
+  #     - POSTGRES_DB=taskmanager
+  #     - POSTGRES_USER=taskuser
+  #     - POSTGRES_PASSWORD=taskpass
+  #   volumes:
+  #     - taskmanager-data:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"
+  #   networks:
+  #     - taskmanager-network
+
+networks:
+  taskmanager-network:
+    driver: bridge
+
+volumes:
+  # Uncomment if using PostgreSQL
+  # taskmanager-data:
