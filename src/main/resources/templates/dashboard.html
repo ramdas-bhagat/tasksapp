@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager - Google Tasks Style</title>
+    <!-- Bootstrap CSS -->
+    <link href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="/webjars/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <!-- External CSS -->
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="d-flex align-items-center justify-content-center mb-2">
+                <div class="sidebar-logo">
+                    <i class="fas fa-tasks fa-2x"></i>
+                </div>
+            </div>
+            <h4 class="mb-1">Task Manager</h4>
+            <small class="opacity-75">Stay organized, stay productive</small>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <div class="nav-item">
+                <a href="/" class="nav-link" th:classappend="${activeFilter == 'all'} ? 'active' : ''">
+                    <i class="fas fa-list"></i>
+                    All Tasks
+                    <span class="badge bg-secondary ms-auto" th:text="${statistics.totalTasks}">0</span>
+                </a>
+            </div>
+            
+            <div class="nav-item">
+                <a href="/?filter=pending" class="nav-link" th:classappend="${activeFilter == 'pending'} ? 'active' : ''">
+                    <i class="fas fa-clock"></i>
+                    Pending
+                    <span class="badge bg-warning ms-auto" th:text="${statistics.pendingTasks}">0</span>
+                </a>
+            </div>
+            
+            <div class="nav-item">
+                <a href="/?filter=in-progress" class="nav-link" th:classappend="${activeFilter == 'in-progress'} ? 'active' : ''">
+                    <i class="fas fa-play"></i>
+                    In Progress
+                    <span class="badge bg-info ms-auto" th:text="${statistics.inProgressTasks}">0</span>
+                </a>
+            </div>
+            
+            <div class="nav-item">
+                <a href="/?filter=completed" class="nav-link" th:classappend="${activeFilter == 'completed'} ? 'active' : ''">
+                    <i class="fas fa-check"></i>
+                    Completed
+                    <span class="badge bg-success ms-auto" th:text="${statistics.completedTasks}">0</span>
+                </a>
+            </div>
+            
+            <hr class="mx-3">
+            
+            <div class="nav-item">
+                <a href="/?filter=starred" class="nav-link" th:classappend="${activeFilter == 'starred'} ? 'active' : ''">
+                    <i class="fas fa-star"></i>
+                    Starred
+                </a>
+            </div>
+            
+            <div class="nav-item">
+                <a href="/?filter=overdue" class="nav-link" th:classappend="${activeFilter == 'overdue'} ? 'active' : ''">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Overdue
+                    <span class="badge bg-danger ms-auto" th:text="${statistics.overdueTasks}">0</span>
+                </a>
+            </div>
+            
+            <div class="nav-item">
+                <a href="/?filter=today" class="nav-link" th:classappend="${activeFilter == 'today'} ? 'active' : ''">
+                    <i class="fas fa-calendar-day"></i>
+                    Due Today
+                </a>
+            </div>
+            
+            <div class="nav-item">
+                <a href="/?filter=week" class="nav-link" th:classappend="${activeFilter == 'week'} ? 'active' : ''">
+                    <i class="fas fa-calendar-week"></i>
+                    This Week
+                </a>
+            </div>
+            
+            <div class="nav-item">
+                <a href="/?filter=high-priority" class="nav-link" th:classappend="${activeFilter == 'high-priority'} ? 'active' : ''">
+                    <i class="fas fa-flag"></i>
+                    High Priority
+                </a>
+            </div>
+            
+            <div class="nav-item">
+                <a href="/?filter=long-pending" class="nav-link" th:classappend="${activeFilter == 'long-pending'} ? 'active' : ''">
+                    <i class="fas fa-hourglass-half"></i>
+                    Long Pending
+                    <span class="badge bg-warning ms-auto" th:text="${statistics.longPendingTasks}">0</span>
+                </a>
+            </div>
+            
+            <!-- Assignee Filter Section -->
+            <div th:if="${!#lists.isEmpty(assignees)}" class="mt-4">
+                <h6 class="nav-section-title px-3 mb-2 text-muted">Filter by Assignee</h6>
+                <div class="nav-item" th:each="assigneeName : ${assignees}">
+                    <a th:href="@{/(assignee=${assigneeName})}" class="nav-link" 
+                       th:classappend="${assigneeName == selectedAssignee} ? 'active' : ''">
+                        <i class="fas fa-user"></i>
+                        <span th:text="${assigneeName}">Assignee</span>
+                    </a>
+                </div>
+                <div class="nav-item" th:if="${selectedAssignee}">
+                    <a href="/" class="nav-link text-primary">
+                        <i class="fas fa-times"></i>
+                        Clear Filter
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="header-title">
+                        <h2 class="mb-1 d-flex align-items-center">
+                            <i class="fas fa-clipboard-list me-3 text-primary"></i>
+                            <span th:switch="${activeFilter}">
+                                <span th:case="'all'">All Tasks</span>
+                                <span th:case="'pending'">Pending Tasks</span>
+                                <span th:case="'completed'">Completed Tasks</span>
+                                <span th:case="'in-progress'">In Progress Tasks</span>
+                                <span th:case="'starred'">Starred Tasks</span>
+                                <span th:case="'overdue'">Overdue Tasks</span>
+                                <span th:case="'today'">Due Today</span>
+                                <span th:case="'week'">Due This Week</span>
+                                <span th:case="'high-priority'">High Priority Tasks</span>
+                                <span th:case="'long-pending'">Long Pending Tasks</span>
+                                <span th:case="'search'">Search Results</span>
+                                <span th:case="*">Tasks</span>
+                            </span>
+                        </h2>
+                        <small class="text-muted d-flex align-items-center">
+                            <i class="fas fa-chart-line me-2"></i>
+                            <span th:text="${#lists.size(tasks)}">0</span> tasks • 
+                            <span class="text-success ms-1" th:text="${statistics.completionRate}">0%</span> completed
+                        </small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <form action="/search" method="get" class="search-form">
+                        <div class="search-container">
+                            <div class="search-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <input type="text" name="keyword" class="search-box" 
+                                   placeholder="Search tasks, assignees, or descriptions..."
+                                   th:value="${searchKeyword}">
+                            <select name="assignee" class="form-select" style="max-width: 180px; border: none;">
+                                <option value="">All Assignees</option>
+                                <option th:each="assigneeName : ${assignees}" 
+                                        th:value="${assigneeName}" 
+                                        th:selected="${assigneeName == selectedAssignee}"
+                                        th:text="${assigneeName}">Assignee</option>
+                            </select>
+                            <button type="submit" class="btn btn-google">
+                                <i class="fas fa-search me-1"></i> Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Content -->
+        <div class="container-fluid py-3">
+            <!-- Alerts -->
+            <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>
+                <span th:text="${success}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            
+            <!-- Statistics Cards -->
+            <div class="row mb-4" th:if="${activeFilter == 'all'}">
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <h3 class="text-primary" th:text="${statistics.totalTasks}">0</h3>
+                        <small class="text-muted">Total Tasks</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <h3 class="text-warning" th:text="${statistics.pendingTasks}">0</h3>
+                        <small class="text-muted">Pending</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <h3 class="text-success" th:text="${statistics.completedTasks}">0</h3>
+                        <small class="text-muted">Completed</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card text-center">
+                        <h3 class="text-info" th:text="${#numbers.formatDecimal(statistics.completionRate, 1, 1)} + '%'">0%</h3>
+                        <small class="text-muted">Completion Rate</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Enhanced Quick Add Task Form -->
+            <div class="create-task-form" th:if="${activeFilter != 'completed'}">
+                <h5><i class="fas fa-plus-circle"></i>Create New Task</h5>
+                <form th:action="@{/tasks}" method="post" th:object="${newTask}" class="task-form">
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <label for="taskTitle" class="form-label">
+                                <i class="fas fa-heading me-1"></i>Task Title *
+                            </label>
+                            <input type="text" class="form-control" id="taskTitle" th:field="*{title}" 
+                                   placeholder="What needs to be done?" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="taskPriority" class="form-label">
+                                <i class="fas fa-flag me-1"></i>Priority
+                            </label>
+                            <select class="form-select" id="taskPriority" th:field="*{priority}">
+                                <option value="LOW">🟢 Low</option>
+                                <option value="MEDIUM" selected>🟡 Medium</option>
+                                <option value="HIGH">🔴 High</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="taskAssignee" class="form-label">
+                                <i class="fas fa-user me-1"></i>Assignee
+                            </label>
+                            <input type="text" class="form-control" id="taskAssignee" th:field="*{assignee}" 
+                                   placeholder="Who's responsible?" list="assigneeList">
+                            <datalist id="assigneeList">
+                                <option th:each="assigneeName : ${assignees}" th:value="${assigneeName}">
+                            </datalist>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-google w-100 d-block">
+                                <i class="fas fa-plus me-1"></i>Create Task
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row g-2 mt-1">
+                        <div class="col-md-4">
+                            <label for="taskDescription" class="form-label">
+                                <i class="fas fa-align-left me-1"></i>Description
+                            </label>
+                            <input type="text" class="form-control" id="taskDescription" th:field="*{description}" 
+                                   placeholder="Add more details (optional)">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="taskDueDate" class="form-label">
+                                <i class="fas fa-calendar-alt me-1"></i>Due Date
+                            </label>
+                            <input type="datetime-local" class="form-control" id="taskDueDate" th:field="*{dueDate}">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="taskHours" class="form-label">
+                                <i class="fas fa-clock me-1"></i>Est. Hours
+                            </label>
+                            <input type="number" class="form-control" id="taskHours" th:field="*{estimatedHours}" 
+                                   placeholder="Hours" min="1" max="100">
+                        </div>
+                        <div class="col-md-3">
+                            <!-- Empty column for spacing -->
+                        </div>
+                    </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Enhanced Empty State -->
+            <div th:if="${#lists.isEmpty(tasks)}" class="text-center py-5">
+                <div class="empty-state">
+                    <i class="fas fa-clipboard-list fa-4x text-muted mb-4"></i>
+                    <h4 class="text-muted mb-3">No tasks found</h4>
+                    <p class="text-muted mb-4">Ready to get organized? Create your first task above!</p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <span class="badge bg-light text-dark px-3 py-2">
+                            <i class="fas fa-lightbulb me-2"></i>Tip: Use priorities to stay focused
+                        </span>
+                        <span class="badge bg-light text-dark px-3 py-2">
+                            <i class="fas fa-users me-2"></i>Assign tasks to team members
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Enhanced Task Cards -->
+            <div th:each="task : ${tasks}" class="task-card" 
+                 th:classappend="${task.status.name() == 'COMPLETED' ? 'completed' : ''} + 
+                                ${task.overdue ? ' overdue' : ''} + 
+                                ${task.priority.name() == 'HIGH' ? ' high-priority' : ''} +
+                                ${task.status.name() == 'IN_PROGRESS' ? ' in-progress' : ''}">
+                
+                <div class="task-content">
+                    <div class="d-flex align-items-start p-3">
+                        <!-- Enhanced Checkbox -->
+                        <div class="task-checkbox me-3">
+                            <form th:action="@{/tasks/{id}/complete(id=${task.id})}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-sm task-check-btn" 
+                                        th:class="${task.status.name() == 'COMPLETED'} ? 'btn-success' : 'btn-outline-secondary'"
+                                        th:disabled="${task.status.name() == 'COMPLETED'}"
+                                        title="Mark as complete">
+                                    <i th:class="${task.status.name() == 'COMPLETED'} ? 'fas fa-check' : 'far fa-circle'"></i>
+                                </button>
+                            </form>
+                        </div>
+                        
+                        <!-- Enhanced Task Content -->
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <div class="task-title-section d-flex align-items-center">
+                                    <h6 class="task-title mb-0 me-3" 
+                                        th:class="${task.status.name() == 'COMPLETED'} ? 'text-decoration-line-through text-muted' : ''"
+                                        th:text="${task.title}">Task Title</h6>
+                                    
+                                    <!-- Star Button -->
+                                    <form th:action="@{/tasks/{id}/star(id=${task.id})}" method="post" style="display: inline;">
+                                        <button type="submit" class="btn btn-sm btn-link p-1 star-btn" title="Toggle star">
+                                            <i th:class="${task.starred} ? 'fas fa-star text-warning' : 'far fa-star text-muted'"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                                
+                                <div class="task-badges d-flex gap-2">
+                                    <!-- Priority Badge with emojis -->
+                                    <span class="badge task-priority-badge" 
+                                          th:class="'priority-' + ${#strings.toLowerCase(task.priority.name())}"
+                                          th:switch="${task.priority.name()}">
+                                        <span th:case="'HIGH'">🔴 High</span>
+                                        <span th:case="'MEDIUM'">🟡 Medium</span>
+                                        <span th:case="'LOW'">🟢 Low</span>
+                                    </span>
+                                    
+                                    <!-- Status Badge -->
+                                    <span class="badge task-status-badge" 
+                                          th:class="'status-' + ${#strings.toLowerCase(#strings.replace(task.status.name(), '_', '-'))}"
+                                          th:switch="${task.status.name()}">
+                                        <span th:case="'PENDING'">⏳ Pending</span>
+                                        <span th:case="'IN_PROGRESS'">🚀 In Progress</span>
+                                        <span th:case="'COMPLETED'">✅ Completed</span>
+                                        <span th:case="'CANCELLED'">❌ Cancelled</span>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- Task Description -->
+                            <p class="task-description text-muted mb-3" th:if="${task.description != null and !#strings.isEmpty(task.description)}" 
+                               th:text="${task.description}">Task description</p>
+                            
+                            <!-- Enhanced Task Meta Information -->
+                            <div class="task-meta d-flex flex-wrap gap-3 align-items-center small text-muted">
+                                <!-- Due Date -->
+                                <div th:if="${task.dueDate != null}" class="meta-item d-flex align-items-center">
+                                    <i class="fas fa-calendar-alt me-2"></i>
+                                    <span>Due: </span>
+                                    <strong class="ms-1" th:class="${task.overdue} ? 'text-danger' : 'text-primary'"
+                                            th:text="${#temporals.format(task.dueDate, 'MMM dd, yyyy HH:mm')}">Due Date</strong>
+                                    <span th:if="${task.overdue}" class="text-danger ms-2">
+                                        (⚠️ Overdue by <span th:text="${task.daysOverdue}">0</span> days)
+                                    </span>
+                                </div>
+                                
+                                <!-- Assignee -->
+                                <div th:if="${task.assignee != null and !#strings.isEmpty(task.assignee)}" 
+                                     class="meta-item d-flex align-items-center">
+                                    <i class="fas fa-user-circle me-2"></i>
+                                    <span>Assigned to: </span>
+                                    <strong class="ms-1 text-info" th:text="${task.assignee}">Assignee</strong>
+                                </div>
+                                
+                                <!-- Estimated Hours -->
+                                <div th:if="${task.estimatedHours != null}" class="meta-item d-flex align-items-center">
+                                    <i class="fas fa-clock me-2"></i>
+                                    <span th:text="${task.estimatedHours}">0</span> hours estimated
+                                </div>
+                                
+                                <!-- Created Date -->
+                                <div class="meta-item d-flex align-items-center">
+                                    <i class="fas fa-plus-circle me-2"></i>
+                                    Created: <span class="ms-1" th:text="${#temporals.format(task.createdAt, 'MMM dd, yyyy')}">Created Date</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Actions -->
+                        <div class="task-actions">
+                            <div class="btn-group btn-group-sm">
+                                <a th:href="@{/tasks/{id}/edit(id=${task.id})}" class="btn btn-outline-primary" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form th:action="@{/tasks/{id}/progress(id=${task.id})}" method="post" style="display: inline;" 
+                                      th:if="${task.status.name() == 'PENDING'}">
+                                    <button type="submit" class="btn btn-outline-info" title="Mark In Progress">
+                                        <i class="fas fa-play"></i>
+                                    </button>
+                                </form>
+                                <form th:action="@{/tasks/{id}/delete(id=${task.id})}" method="post" style="display: inline;" 
+                                      onclick="return confirm('Are you sure you want to delete this task?')">
+                                    <button type="submit" class="btn btn-outline-danger" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+    <script src="/webjars/jquery/3.7.1/jquery.min.js"></script>
+    <!-- External JavaScript -->
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>
